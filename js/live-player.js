@@ -695,6 +695,20 @@
     });
 
     /* ------------------------------------------------------------------
+     * Keep pop-up menus inside the player.
+     * On a phone the player is short, so the quality list gets a maximum
+     * height equal to the free space above the control bar (it scrolls if needed).
+     * ------------------------------------------------------------------ */
+    function fitMenus() {
+      var bar = player.getChild('ControlBar');
+      var barHeight = bar ? bar.el().offsetHeight : 0;
+      var free = root.offsetHeight - barHeight - 12;
+      if (free > 0) root.style.setProperty('--lp-menu-max', Math.max(free, 90) + 'px');
+    }
+    player.on(['playerresize', 'fullscreenchange', 'loadedmetadata'], fitMenus);
+    window.addEventListener('resize', fitMenus);
+
+    /* ------------------------------------------------------------------
      * Start
      * ------------------------------------------------------------------ */
     player.ready(function () {
@@ -702,6 +716,7 @@
       if (savedVolume !== null && savedVolume > 0) player.volume(savedVolume);
 
       if (cfg.qualitySelector) setupQuality(player, cfg);
+      fitMenus();
 
       setStatus('connecting');
       lastProgressAt = Date.now();
@@ -717,6 +732,7 @@
       clearTimers();
       window.clearInterval(watchdogTimer);
       window.removeEventListener('online', onOnline);
+      window.removeEventListener('resize', fitMenus);
       document.removeEventListener('visibilitychange', onVisibilityChange);
     });
 

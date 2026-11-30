@@ -181,13 +181,19 @@
   left: 50%;
   width: 11em;
   margin-left: -5.5em;
-  margin-bottom: 0.4em;
+  margin-bottom: 1.8em;                 /* sits just above the control bar */
 }
 .lp-player .vjs-menu-button-popup .vjs-menu .vjs-menu-content {
   background: var(--lp-surface);
   border-radius: 10px;
   padding: 0.35em;
-  max-height: 16em;
+  /* --lp-menu-max is set by live-player.js to the free space above the bar,
+     so the menu never grows past the top of a small player (it scrolls instead). */
+  max-height: var(--lp-menu-max, 16em);
+  overflow-y: auto;
+  overscroll-behavior: contain;
+  scrollbar-width: thin;
+  scrollbar-color: rgba(255, 255, 255, 0.35) transparent;
   box-shadow: 0 10px 30px rgba(0, 0, 0, 0.5);
   font-family: var(--lp-font);
 }
@@ -434,6 +440,17 @@
     line-height: 62px;
   }
   .lp-player .vjs-big-play-button .vjs-icon-placeholder::before { line-height: 62px; }
+  /* Phone-sized player: the quality list becomes a compact grid ("Auto" on top,
+     sizes in two columns) so everything fits above the control bar without scrolling. */
+  .lp-player .vjs-menu-button-popup .vjs-menu { width: 12em; margin-left: -6em; }
+  .lp-player .lp-quality-button .vjs-menu-content {
+    display: grid;
+    grid-template-columns: 1fr 1fr;
+    gap: 2px;
+  }
+  .lp-player .lp-quality-button .vjs-menu-content li:first-child { grid-column: 1 / -1; }
+  .lp-player .vjs-menu li { padding: 0.7em 0.5em 0.7em 1.9em; font-size: 0.9em; }
+  .lp-player .vjs-menu li.vjs-selected::before { left: 0.75em; }
   .lp-player .lp-unmute { padding: 11px 20px 11px 16px; font-size: 15px; }
   .lp-player .lp-live-badge { top: 10px; left: 10px; padding: 5px 8px; font-size: 11px; }
   .lp-player .lp-overlay { gap: 5px; padding: 14px; }
@@ -441,6 +458,26 @@
   .lp-player .lp-overlay__title { font-size: 17px; }
   .lp-player .lp-overlay__text { font-size: 13px; line-height: 1.4; }
   .lp-player .lp-overlay__btn { margin-top: 4px; padding: 10px 22px; font-size: 14px; }
+}
+
+/* Very small phones (under 360px wide): slightly narrower buttons so the whole
+   control bar fits, and three columns in the quality grid. */
+@media (max-width: 359px) {
+  .lp-player { --lp-control-size: 14px; }
+  .lp-player .vjs-control-bar { padding: 0 0.2em; }
+  .lp-player .vjs-control-bar .vjs-button,
+  .lp-player .vjs-volume-panel.vjs-volume-panel-horizontal,
+  .lp-player .vjs-volume-panel.vjs-volume-panel-horizontal:hover,
+  .lp-player .vjs-volume-panel.vjs-volume-panel-horizontal:active,
+  .lp-player .vjs-volume-panel.vjs-volume-panel-horizontal.vjs-hover { width: 2.9em; }
+  .lp-player .vjs-control-bar .lp-quality-button,
+  .lp-player .vjs-control-bar .lp-quality-button .vjs-menu-button { width: auto; }
+  .lp-player .vjs-control-bar .lp-quality-button .vjs-menu-button { padding: 0 0.4em; }
+  .lp-player .vjs-control-bar .vjs-live-control { padding: 0 0.4em; }
+  .lp-player .vjs-menu-button-popup .vjs-menu { width: 14em; margin-left: -7em; }
+  .lp-player .lp-quality-button .vjs-menu-content { grid-template-columns: 1fr 1fr 1fr; }
+  .lp-player .vjs-menu li { padding: 0.7em 0.3em 0.7em 1.5em; }
+  .lp-player .vjs-menu li.vjs-selected::before { left: 0.55em; }
 }
 
 /* Respect the notch / rounded corners in fullscreen on phones */
