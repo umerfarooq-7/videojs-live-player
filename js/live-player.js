@@ -604,7 +604,9 @@
       hideOverlay();
       lastProgressAt = Date.now();
       // Muted before the viewer ever had sound = the browser's autoplay rule did it.
-      if (player.muted() && !hadSound) autoMuted = true;
+      // Playing with sound = any later mute is the viewer's own choice.
+      if (!player.muted() && player.volume() > 0) hadSound = true;
+      else if (!hadSound) autoMuted = true;
       refreshUnmute();
     });
 
