@@ -157,7 +157,7 @@
 .lp-player .vjs-seek-to-live-control.vjs-at-live-edge .vjs-icon-placeholder { color: var(--lp-live); }
 
 /* ---- Quality button ------------------------------------------------------- */
-.lp-player .lp-quality-button { width: auto; }
+.lp-player .vjs-control-bar .lp-quality-button { width: auto; }
 .lp-player .vjs-control-bar .lp-quality-button .vjs-menu-button {
   width: auto;
   min-width: 3.4em;
