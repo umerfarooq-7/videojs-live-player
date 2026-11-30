@@ -126,10 +126,12 @@
 }
 
 /* ---- LIVE indicator in the control bar ----------------------------------- */
-.lp-player .vjs-live-control {
+.lp-player .vjs-control-bar .vjs-live-control {
   align-items: center;
-  padding: 0 0.6em;
+  width: auto;
+  padding: 0 0.7em;
   flex: none;
+  white-space: nowrap;
 }
 .lp-player .vjs-live-display,
 .lp-player .vjs-seek-to-live-text {
