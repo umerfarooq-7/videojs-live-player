@@ -1,0 +1,455 @@
+/* ==========================================================================
+   Live Player skin for Video.js 8
+   --------------------------------------------------------------------------
+   Everything is scoped under .lp-player (added automatically by live-player.js),
+   so it will not affect other Video.js players on the same page.
+
+   Quick customisation: change the variables in the first block below.
+   ========================================================================== */
+
+.lp-player {
+  /* ---- Brand settings --------------------------------------------------- */
+  --lp-accent: #3b82f6;                 /* sliders, highlights, main button   */
+  --lp-live: #ff3b30;                   /* LIVE dot / badge                   */
+  --lp-text: #ffffff;                   /* icons and text                     */
+  --lp-surface: rgba(20, 22, 28, 0.94); /* menus and pill backgrounds         */
+  --lp-radius: 12px;                    /* player corner rounding             */
+  --lp-control-size: 14px;              /* control bar scale (bar = 3x this)  */
+  --lp-font: system-ui, -apple-system, "Segoe UI", Roboto, "Helvetica Neue", Arial, sans-serif;
+  /* ----------------------------------------------------------------------- */
+
+  font-family: var(--lp-font);
+  color: var(--lp-text);
+  background: #000;
+  border-radius: var(--lp-radius);
+  overflow: hidden;
+  box-shadow: 0 20px 60px rgba(0, 0, 0, 0.45);
+  touch-action: manipulation;            /* no double-tap zoom on the player */
+  -webkit-tap-highlight-color: transparent;
+  user-select: none;
+  -webkit-user-select: none;
+}
+
+.lp-player .vjs-tech,
+.lp-player .vjs-poster { border-radius: inherit; }
+
+.lp-player.vjs-fullscreen {
+  border-radius: 0;
+  box-shadow: none;
+}
+
+.lp-player .lp-hidden { display: none !important; }
+
+/* Clear keyboard focus ring, invisible for mouse/touch users */
+.lp-player button:focus-visible,
+.lp-player .vjs-control:focus-visible {
+  outline: 2px solid var(--lp-accent);
+  outline-offset: -2px;
+  text-shadow: none;
+}
+.lp-player .vjs-control:focus { text-shadow: none; }
+
+
+/* ==========================================================================
+   Control bar
+   ========================================================================== */
+
+.lp-player .vjs-control-bar {
+  font-size: var(--lp-control-size);    /* every control scales from this */
+  padding: 0 0.4em;
+  background: none;
+  isolation: isolate;
+  transition: opacity 0.25s ease, visibility 0.25s ease;
+}
+
+/* Soft shadow behind the controls so they stay readable on bright video */
+.lp-player .vjs-control-bar::before {
+  content: "";
+  position: absolute;
+  left: 0;
+  right: 0;
+  bottom: 0;
+  height: 7em;
+  background: linear-gradient(to top, rgba(0, 0, 0, 0.78), rgba(0, 0, 0, 0.35) 45%, transparent);
+  pointer-events: none;
+  z-index: -1;
+}
+
+.lp-player .vjs-control-bar .vjs-button {
+  width: 3.4em;
+  cursor: pointer;
+  opacity: 0.92;
+  transition: opacity 0.15s ease, transform 0.15s ease;
+}
+.lp-player .vjs-control-bar .vjs-button:hover { opacity: 1; }
+.lp-player .vjs-control-bar .vjs-button:active { transform: scale(0.92); }
+
+/* When the stream has no rewind window the progress bar is hidden:
+   let the spacer push the right-hand buttons to the edge. */
+.lp-player .vjs-custom-control-spacer {
+  display: block;
+  flex: 1 1 0%;
+  min-width: 0;
+}
+.lp-player.vjs-liveui .vjs-custom-control-spacer,
+.lp-player:not(.vjs-live) .vjs-custom-control-spacer { display: none; }
+
+/* ---- Volume ------------------------------------------------------------- */
+.lp-player .vjs-volume-panel.vjs-volume-panel-horizontal { width: 3.4em; }
+.lp-player .vjs-volume-panel.vjs-volume-panel-horizontal:hover,
+.lp-player .vjs-volume-panel.vjs-volume-panel-horizontal:active,
+.lp-player .vjs-volume-panel.vjs-volume-panel-horizontal.vjs-slider-active,
+.lp-player .vjs-volume-panel.vjs-volume-panel-horizontal.vjs-hover {
+  width: 9.4em;
+}
+.lp-player .vjs-volume-level,
+.lp-player .vjs-play-progress { background: var(--lp-accent); }
+.lp-player .vjs-volume-bar.vjs-slider-horizontal { border-radius: 1em; }
+.lp-player .vjs-volume-level { border-radius: 1em; }
+.lp-player .vjs-slider { background: rgba(255, 255, 255, 0.28); }
+.lp-player .vjs-volume-level::before,
+.lp-player .vjs-play-progress::before { color: #fff; }
+
+/* ---- Progress bar (only for streams with a rewind window) ---------------- */
+.lp-player .vjs-progress-holder { border-radius: 1em; }
+.lp-player .vjs-play-progress,
+.lp-player .vjs-load-progress,
+.lp-player .vjs-load-progress div { border-radius: 1em; }
+.lp-player .vjs-load-progress div { background: rgba(255, 255, 255, 0.3); }
+.lp-player .vjs-time-tooltip,
+.lp-player .vjs-mouse-display .vjs-time-tooltip {
+  background: var(--lp-surface);
+  color: #fff;
+  border-radius: 6px;
+  padding: 0.4em 0.6em;
+  font-family: var(--lp-font);
+}
+
+/* ---- LIVE indicator in the control bar ----------------------------------- */
+.lp-player .vjs-live-control {
+  align-items: center;
+  padding: 0 0.6em;
+  flex: none;
+}
+.lp-player .vjs-live-display,
+.lp-player .vjs-seek-to-live-text {
+  font-size: 0.86em;
+  font-weight: 700;
+  letter-spacing: 0.08em;
+}
+.lp-player .vjs-live-display::before {
+  content: "";
+  display: inline-block;
+  width: 0.6em;
+  height: 0.6em;
+  margin-right: 0.5em;
+  border-radius: 50%;
+  background: var(--lp-live);
+  vertical-align: 0.02em;
+}
+.lp-player .vjs-control-bar .vjs-seek-to-live-control {
+  width: auto;
+  padding: 0 0.7em;
+}
+.lp-player .vjs-seek-to-live-control .vjs-icon-placeholder { color: #9aa0a6; }
+.lp-player .vjs-seek-to-live-control.vjs-at-live-edge .vjs-icon-placeholder { color: var(--lp-live); }
+
+/* ---- Quality button ------------------------------------------------------- */
+.lp-player .lp-quality-button { width: auto; }
+.lp-player .vjs-control-bar .lp-quality-button .vjs-menu-button {
+  width: auto;
+  min-width: 3.4em;
+  padding: 0 0.7em;
+}
+.lp-player .lp-quality-button .vjs-icon-placeholder { display: none; }
+.lp-player .lp-quality-label {
+  display: inline-block;
+  font-size: 0.86em;
+  font-weight: 700;
+  letter-spacing: 0.03em;
+  line-height: 1.9;
+  padding: 0 0.6em;
+  border: 1.5px solid rgba(255, 255, 255, 0.75);
+  border-radius: 0.5em;
+  white-space: nowrap;
+}
+
+/* ---- Pop-up menus ---------------------------------------------------------- */
+.lp-player .vjs-menu-button-popup .vjs-menu {
+  left: 50%;
+  width: 11em;
+  margin-left: -5.5em;
+  margin-bottom: 0.4em;
+}
+.lp-player .vjs-menu-button-popup .vjs-menu .vjs-menu-content {
+  background: var(--lp-surface);
+  border-radius: 10px;
+  padding: 0.35em;
+  max-height: 16em;
+  box-shadow: 0 10px 30px rgba(0, 0, 0, 0.5);
+  font-family: var(--lp-font);
+}
+.lp-player .vjs-menu li {
+  position: relative;
+  padding: 0.65em 0.8em 0.65em 2.2em;
+  font-size: 0.95em;
+  line-height: 1.3;
+  text-align: left;
+  text-transform: none;
+  border-radius: 7px;
+  cursor: pointer;
+}
+.lp-player .vjs-menu li:hover,
+.lp-player .vjs-menu li:focus,
+.lp-player .vjs-menu li.vjs-selected:hover,
+.lp-player .vjs-menu li.vjs-selected:focus {
+  background: rgba(255, 255, 255, 0.12);
+  color: #fff;
+}
+.lp-player .vjs-menu li.vjs-selected {
+  background: none;
+  color: #fff;
+  font-weight: 700;
+}
+/* Tick next to the selected item */
+.lp-player .vjs-menu li.vjs-selected::before {
+  content: "";
+  position: absolute;
+  left: 0.85em;
+  top: 50%;
+  width: 0.35em;
+  height: 0.7em;
+  margin-top: -0.5em;
+  border: solid var(--lp-accent);
+  border-width: 0 2px 2px 0;
+  transform: rotate(45deg);
+}
+
+
+/* ==========================================================================
+   Centre elements: big play button, spinner, unmute
+   ========================================================================== */
+
+.lp-player .vjs-big-play-button {
+  width: 76px;
+  height: 76px;
+  margin: -38px 0 0 -38px;
+  font-size: 34px;
+  line-height: 76px;
+  border: 0;
+  border-radius: 50%;
+  background: rgba(15, 17, 22, 0.72);
+  transition: transform 0.18s ease, background 0.18s ease;
+}
+.lp-player .vjs-big-play-button .vjs-icon-placeholder::before { line-height: 76px; }
+.lp-player:hover .vjs-big-play-button,
+.lp-player .vjs-big-play-button:focus {
+  background: var(--lp-accent);
+  transform: scale(1.06);
+}
+
+/* Show the big button again whenever the viewer pauses (handy on phones) */
+.lp-player.vjs-paused.vjs-has-started .vjs-big-play-button { display: block; }
+.lp-player.vjs-waiting .vjs-big-play-button,
+.lp-player.vjs-seeking .vjs-big-play-button,
+.lp-player.vjs-scrubbing .vjs-big-play-button,
+.lp-player.lp-connecting .vjs-big-play-button,
+.lp-player.lp-has-overlay .vjs-big-play-button { display: none; }
+
+/* Loading spinner: a simple ring */
+.lp-player .vjs-loading-spinner {
+  width: 52px;
+  height: 52px;
+  margin: 0;
+  border: 4px solid rgba(255, 255, 255, 0.22);
+  border-top-color: #fff;
+  border-radius: 50%;
+  opacity: 1;
+  box-sizing: border-box;
+}
+.lp-player .vjs-loading-spinner::before,
+.lp-player .vjs-loading-spinner::after { display: none; }
+.lp-player.vjs-waiting .vjs-loading-spinner,
+.lp-player.vjs-seeking .vjs-loading-spinner,
+.lp-player.lp-connecting:not(.vjs-playing) .vjs-loading-spinner {
+  display: block;
+  visibility: visible;
+  animation: lp-spin 0.9s linear infinite;
+}
+.lp-player.lp-has-overlay .vjs-loading-spinner { display: none; }
+
+@keyframes lp-spin {
+  from { transform: translate(-50%, -50%) rotate(0deg); }
+  to   { transform: translate(-50%, -50%) rotate(360deg); }
+}
+
+/* "Tap to unmute" pill */
+.lp-player .lp-unmute {
+  position: absolute;
+  top: 50%;
+  left: 50%;
+  transform: translate(-50%, -50%);
+  z-index: 3;
+  display: inline-flex;
+  align-items: center;
+  gap: 10px;
+  padding: 13px 24px 13px 20px;
+  font: 600 16px/1 var(--lp-font);
+  color: #fff;
+  background: rgba(15, 17, 22, 0.86);
+  border: 1.5px solid rgba(255, 255, 255, 0.85);
+  border-radius: 999px;
+  cursor: pointer;
+  white-space: nowrap;
+  transition: transform 0.18s ease, background 0.18s ease, border-color 0.18s ease;
+}
+.lp-player .lp-unmute:hover {
+  background: var(--lp-accent);
+  border-color: var(--lp-accent);
+  transform: translate(-50%, -50%) scale(1.05);
+}
+/* Only while video is actually on screen */
+.lp-player.vjs-waiting .lp-unmute,
+.lp-player.vjs-paused .lp-unmute,
+.lp-player.lp-connecting .lp-unmute,
+.lp-player.lp-has-overlay .lp-unmute { display: none; }
+
+
+
+/* ==========================================================================
+   LIVE badge (top-left corner)
+   ========================================================================== */
+
+.lp-player .lp-live-badge {
+  position: absolute;
+  top: 14px;
+  left: 14px;
+  z-index: 2;
+  display: none;
+  align-items: center;
+  gap: 7px;
+  padding: 6px 10px;
+  font: 700 12px/1 var(--lp-font);
+  letter-spacing: 0.1em;
+  color: #fff;
+  background: var(--lp-live);
+  border-radius: 6px;
+  pointer-events: none;
+  transition: opacity 0.25s ease;
+}
+.lp-player .lp-live-badge::before {
+  content: "";
+  width: 7px;
+  height: 7px;
+  border-radius: 50%;
+  background: #fff;
+  animation: lp-pulse 1.6s ease-in-out infinite;
+}
+.lp-player.lp-is-live.vjs-has-started .lp-live-badge { display: inline-flex; }
+.lp-player.lp-has-overlay .lp-live-badge { display: none; }
+/* Fade with the controls so it never distracts during viewing */
+.lp-player.vjs-user-inactive.vjs-playing .lp-live-badge { opacity: 0; }
+
+@keyframes lp-pulse {
+  0%, 100% { opacity: 1; }
+  50%      { opacity: 0.35; }
+}
+
+
+/* ==========================================================================
+   Status overlay (offline / connection lost / ended)
+   ========================================================================== */
+
+.lp-player .lp-overlay {
+  position: absolute;
+  inset: 0;
+  z-index: 4;
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  justify-content: center;
+  gap: 8px;
+  padding: 24px;
+  text-align: center;
+  color: #fff;
+  background: radial-gradient(ellipse at center, rgba(28, 31, 40, 0.96), rgba(8, 9, 12, 0.98));
+  border-radius: inherit;
+}
+.lp-player .lp-overlay__icon { color: rgba(255, 255, 255, 0.55); line-height: 0; margin-bottom: 4px; }
+.lp-player .lp-overlay__title { font: 700 22px/1.25 var(--lp-font); }
+.lp-player .lp-overlay__text {
+  max-width: 420px;
+  font: 400 15px/1.5 var(--lp-font);
+  color: rgba(255, 255, 255, 0.72);
+}
+.lp-player .lp-overlay__count {
+  min-height: 1.4em;
+  font: 500 13px/1.4 var(--lp-font);
+  color: rgba(255, 255, 255, 0.5);
+  font-variant-numeric: tabular-nums;
+}
+.lp-player .lp-overlay__btn {
+  margin-top: 8px;
+  padding: 12px 26px;
+  font: 600 15px/1 var(--lp-font);
+  color: #fff;
+  background: var(--lp-accent);
+  border: 0;
+  border-radius: 999px;
+  cursor: pointer;
+  transition: transform 0.15s ease, filter 0.15s ease;
+}
+.lp-player .lp-overlay__btn:hover { filter: brightness(1.12); transform: scale(1.04); }
+.lp-player .lp-overlay__btn:active { transform: scale(0.97); }
+.lp-player .lp-overlay__btn:focus-visible { outline: 2px solid #fff; outline-offset: 3px; }
+
+/* Controls make no sense while the overlay is up */
+.lp-player.lp-has-overlay .vjs-control-bar { display: none; }
+
+
+/* ==========================================================================
+   Touch devices and small screens
+   ========================================================================== */
+
+/* Bigger tap targets; the volume slider is pointless on phones (hardware keys) */
+@media (hover: none) and (pointer: coarse) {
+  .lp-player { --lp-control-size: 15px; }
+  .lp-player .vjs-volume-panel .vjs-volume-control { display: none; }
+  .lp-player .vjs-volume-panel.vjs-volume-panel-horizontal,
+  .lp-player .vjs-volume-panel.vjs-volume-panel-horizontal:hover,
+  .lp-player .vjs-volume-panel.vjs-volume-panel-horizontal:active,
+  .lp-player .vjs-volume-panel.vjs-volume-panel-horizontal.vjs-hover { width: 3.4em; }
+  .lp-player .vjs-menu li { padding-top: 0.85em; padding-bottom: 0.85em; }
+}
+
+@media (max-width: 640px) {
+  .lp-player { --lp-radius: 0px; box-shadow: none; }
+  .lp-player .vjs-big-play-button {
+    width: 62px;
+    height: 62px;
+    margin: -31px 0 0 -31px;
+    font-size: 28px;
+    line-height: 62px;
+  }
+  .lp-player .vjs-big-play-button .vjs-icon-placeholder::before { line-height: 62px; }
+  .lp-player .lp-unmute { padding: 11px 20px 11px 16px; font-size: 15px; }
+  .lp-player .lp-live-badge { top: 10px; left: 10px; padding: 5px 8px; font-size: 11px; }
+  .lp-player .lp-overlay { gap: 5px; padding: 14px; }
+  .lp-player .lp-overlay__icon svg { width: 30px; height: 30px; }
+  .lp-player .lp-overlay__title { font-size: 17px; }
+  .lp-player .lp-overlay__text { font-size: 13px; line-height: 1.4; }
+  .lp-player .lp-overlay__btn { margin-top: 4px; padding: 10px 22px; font-size: 14px; }
+}
+
+/* Respect the notch / rounded corners in fullscreen on phones */
+.lp-player.vjs-fullscreen .vjs-control-bar {
+  padding-left: max(0.4em, env(safe-area-inset-left));
+  padding-right: max(0.4em, env(safe-area-inset-right));
+  padding-bottom: env(safe-area-inset-bottom);
+}
+
+@media (prefers-reduced-motion: reduce) {
+  .lp-player .lp-live-badge::before { animation: none; }
+  .lp-player .vjs-control-bar .vjs-button,
+  .lp-player .vjs-big-play-button { transition: none; }
+}

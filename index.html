@@ -1,0 +1,61 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0, viewport-fit=cover">
+  <title>Live Stream</title>
+
+  <!-- Video.js core styles (pinned version) -->
+  <link href="https://vjs.zencdn.net/8.23.4/video-js.css" rel="stylesheet">
+  <!-- Player skin -->
+  <link href="css/live-player.css" rel="stylesheet">
+
+  <!-- Page styles: only for this demo page, not needed when embedding the player elsewhere -->
+  <style>
+    html, body { height: 100%; }
+    body {
+      margin: 0;
+      background: #0b0d12;
+      display: flex;
+      justify-content: center;
+      align-items: center;
+      font-family: system-ui, -apple-system, "Segoe UI", Roboto, Arial, sans-serif;
+    }
+    .player-wrapper {
+      width: 92%;
+      max-width: 1100px;
+    }
+    @media (max-width: 640px) {
+      .player-wrapper { width: 100%; }
+    }
+  </style>
+</head>
+<body>
+
+  <div class="player-wrapper">
+    <video id="live-player" class="video-js" playsinline></video>
+  </div>
+
+  <!-- Video.js already includes HLS support (VHS) and quality levels. No extra plugins needed. -->
+  <script src="https://vjs.zencdn.net/8.23.4/video.min.js"></script>
+  <script src="js/live-player.js"></script>
+
+  <script>
+    /* ------------------------------------------------------------------
+     * PLAYER SETTINGS: this is the only block you normally need to edit.
+     * See README.md for the full list of options.
+     * ------------------------------------------------------------------ */
+    window.livePlayer = LivePlayer.init('live-player', {
+      // Your HLS stream URL (.m3u8)
+      src: 'https://foghorn.chris-chrisjukes-ca-6bfe1570.cdn.frameworks.network/play/yFFGKxspw65CIDhA/hls/index.m3u8',
+
+      // Brand colour used for sliders, buttons and highlights
+      accentColor: '#3b82f6',
+
+      // Optional image shown before the stream starts, e.g. 'images/poster.jpg'
+      poster: ''
+    });
+  </script>
+
+</body>
+</html>
