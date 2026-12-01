@@ -24,42 +24,19 @@
       width: 92%;
       /* Never wider than 1100px, and never so wide that the 16:9 player
          becomes taller than the screen (which would cut off the top). */
-      max-width: min(1100px, calc((100vh - 130px) * 16 / 9));
-      max-width: min(1100px, calc((100dvh - 130px) * 16 / 9));
+      max-width: min(1100px, calc((100vh - 32px) * 16 / 9));
+      max-width: min(1100px, calc((100dvh - 32px) * 16 / 9));
       margin: auto;
     }
     @media (max-width: 640px) {
       .player-wrapper { width: 100%; max-width: calc(100vh * 16 / 9); max-width: calc(100dvh * 16 / 9); }
     }
-
-    /* Stream tester (demo only): delete this block and the <form> below for the final page */
-    .stream-tester { display: flex; gap: 8px; margin: 14px 0 0; padding: 0 8px; }
-    .stream-tester input {
-      flex: 1; min-width: 0; height: 40px; padding: 0 12px; box-sizing: border-box;
-      border: 1px solid #2a3040; border-radius: 8px; background: #141821; color: #e8eaf0; font: inherit; font-size: 14px;
-    }
-    .stream-tester input:focus { outline: 2px solid #3b82f6; outline-offset: 1px; }
-    .stream-tester button {
-      height: 40px; padding: 0 16px; border: 0; border-radius: 8px; cursor: pointer;
-      background: #3b82f6; color: #fff; font: inherit; font-size: 14px; font-weight: 600;
-    }
-    .stream-tester button[type="button"] { background: #232836; color: #c9cedb; }
-    .stream-note { margin: 8px 0 0; padding: 0 8px; color: #8a92a6; font-size: 13px; line-height: 1.4; }
   </style>
 </head>
 <body>
 
   <div class="player-wrapper">
     <video id="live-player" class="video-js" playsinline></video>
-
-    <!-- Stream tester (demo only): paste any HLS URL to play it in the player -->
-    <form class="stream-tester" id="stream-tester">
-      <input id="stream-url" type="url" inputmode="url" autocomplete="off" spellcheck="false"
-             placeholder="Paste your .m3u8 stream URL to test it" aria-label="Stream URL">
-      <button type="submit">Load</button>
-      <button type="button" id="stream-reset">Reset</button>
-    </form>
-    <p class="stream-note" id="stream-note"></p>
   </div>
 
   <!-- Video.js already includes HLS support (VHS) and quality levels. No extra plugins needed. -->
@@ -71,23 +48,12 @@
      * PLAYER SETTINGS: this is the only block you normally need to edit.
      * See README.md for the full list of options.
      * ------------------------------------------------------------------ */
-
-    // TEMPORARY: public test live stream, used for the demo until the real stream URL is available.
-    // The clock, the Mux logo and the quality list (1080/720/540/360/270) all belong to this test video.
-    var DEMO_SRC = 'https://stream.mux.com/v69RSHhFelSm4701snP22dYz2jICy4E4FUyk02rW4gxRM.m3u8';
-    // Client stream (currently returns "Invalid or expired view key"):
-    // 'https://foghorn.chris-chrisjukes-ca-6bfe1570.cdn.frameworks.network/play/yFFGKxspw65CIDhA/hls/index.m3u8'
-
-    // Stream tester (demo only): a URL loaded through the box is kept in the page
-    // address as #src=... so the same link can be reopened or shared.
-    function testerSrc() {
-      var match = location.hash.match(/^#src=(.+)$/);
-      try { return match ? decodeURIComponent(match[1]) : ''; } catch (e) { return ''; }
-    }
-
     window.livePlayer = LivePlayer.init('live-player', {
       // Your HLS stream URL (.m3u8)
-      src: testerSrc() || DEMO_SRC,
+      // TEMPORARY: public test live stream, used for the demo until the real stream URL is available.
+      src: 'https://stream.mux.com/v69RSHhFelSm4701snP22dYz2jICy4E4FUyk02rW4gxRM.m3u8',
+      // Client stream (currently returns "Invalid or expired view key"):
+      // src: 'https://foghorn.chris-chrisjukes-ca-6bfe1570.cdn.frameworks.network/play/yFFGKxspw65CIDhA/hls/index.m3u8',
 
       // Brand colour used for sliders, buttons and highlights
       accentColor: '#3b82f6',
@@ -95,37 +61,6 @@
       // Optional image shown before the stream starts, e.g. 'images/poster.jpg'
       poster: ''
     });
-
-    /* ---- Stream tester (demo only): safe to delete together with the <form> above ---- */
-    (function () {
-      var form = document.getElementById('stream-tester');
-      var input = document.getElementById('stream-url');
-      var note = document.getElementById('stream-note');
-
-      function describe(src) {
-        input.value = src;
-        note.textContent = src
-          ? 'Playing your stream. The quality menu lists the resolutions found in it.'
-          : 'Playing a public test video. Its clock, Mux logo and quality list are part of that video, not the player.';
-      }
-
-      form.addEventListener('submit', function (event) {
-        event.preventDefault();
-        var src = input.value.trim();
-        if (!src) return;
-        history.replaceState(null, '', '#src=' + encodeURIComponent(src));
-        window.livePlayer.setSource(src);
-        describe(src);
-      });
-
-      document.getElementById('stream-reset').addEventListener('click', function () {
-        history.replaceState(null, '', location.pathname);
-        window.livePlayer.setSource(DEMO_SRC);
-        describe('');
-      });
-
-      describe(testerSrc());
-    })();
   </script>
 
 </body>

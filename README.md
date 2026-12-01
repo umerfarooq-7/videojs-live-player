@@ -28,12 +28,6 @@ window.livePlayer = LivePlayer.init('live-player', {
 
 That is the only change needed for a new stream.
 
-### Try a stream without editing anything
-
-The demo page has a box under the player: paste any `.m3u8` URL and press **Load**. The URL is kept in the page address (`#src=...`), so the link can be reopened or shared. **Reset** goes back to the built-in test video. The box is marked "demo only" in `index.html` and can be deleted for the final page.
-
-The stream must be `https://` and its server must allow other sites to load it (CORS), see the checklist below.
-
 ## What the player does
 
 - **Autoplay with sound when the browser allows it**, otherwise starts muted and shows a "Tap to unmute" button. The button disappears for good once the viewer has sound.
