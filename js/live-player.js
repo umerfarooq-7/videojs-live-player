@@ -425,8 +425,15 @@
     }
 
     function goToLiveEdge() {
-      if (player.liveTracker && player.liveTracker.isLive()) {
-        player.liveTracker.seekToLiveEdge();
+      var tracker = player.liveTracker;
+      if (!tracker || !tracker.isLive()) return;
+      // Video.js treats anything within ~20s of the edge as "live" and would not
+      // seek, so after a short pause the viewer would stay behind. Seek ourselves.
+      var edge = tracker.liveCurrentTime();
+      if (isFinite(edge) && edge - player.currentTime() > 4) {
+        player.currentTime(edge);
+      } else {
+        tracker.seekToLiveEdge();
       }
     }
 
